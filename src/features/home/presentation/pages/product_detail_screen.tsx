@@ -12,8 +12,6 @@ import { ProductDetailShimmer } from './product_detail/shimmer/product_detail_sh
 import { useAuth } from '@/features/auth/context/auth_context';
 import { ProfileApiService } from '@/features/profile/data/services/profile_api_service';
 import { useToast } from '@/core/widgets/whatsapp_dialog';
-import { CoachmarkAnchor } from '@/core/coachmarks/coachmark_anchor';
-import { useCoachmark } from '@/core/coachmarks/coachmark_context';
 import { useBulkCart } from '@/features/inventory/context/bulk_cart_context';
 import { BulkOrderFloatingDock } from '@/features/home/presentation/widgets/bulk_order_floating_dock';
 import { FullScreenImageViewer } from '@/features/home/presentation/widgets/full_screen_image_viewer';
@@ -55,7 +53,6 @@ export default function ProductDetailScreen() {
   // User & Saved state
   const { user, isAuthenticated } = useAuth();
   const { showSuccess, showInfo } = useToast();
-  const { showCoachmark, dismissCoachmark, getTargetLayout } = useCoachmark();
   const [isSaved, setIsSaved] = useState(false);
   const [savedCount, setSavedCount] = useState<number>(4);
   const [savedItemId, setSavedItemId] = useState<string | null>(null);
@@ -89,45 +86,8 @@ export default function ProductDetailScreen() {
     };
   }, [isAuthenticated, product?.id]);
 
-  // Show Coachmark Feature Spotlight pointing to the bookmark button (Jiji style)
-  useEffect(() => {
-    if (!product) return;
-    const hasSeen = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('seen_bookmark_spotlight');
-    if (!hasSeen) {
-      const timer = setTimeout(() => {
-        const layout = getTargetLayout('product_bookmark_btn');
-        showCoachmark({
-          id: 'product_bookmark_guide',
-          x: layout?.x ?? (width - 158),
-          y: layout?.y ?? 14,
-          width: layout?.width ?? 50,
-          height: layout?.height ?? 38,
-          shape: 'circle',
-          position: 'bottom',
-          title: 'Save Wholesale Listing 🔖',
-          badgeText: 'FEATURE SPOTLIGHT',
-          badgeType: 'info',
-          message: 'Save this wholesale listing to get back to it later, and monitor wholesale price tier changes.',
-          actionLabel: 'Got it',
-          onAction: () => {
-            if (typeof sessionStorage !== 'undefined') {
-              sessionStorage.setItem('seen_bookmark_spotlight', 'true');
-            }
-            dismissCoachmark();
-          },
-        });
-      }, 700);
-
-      return () => clearTimeout(timer);
-    }
-  }, [product, width, showCoachmark, dismissCoachmark, getTargetLayout]);
-
   const handleToggleSave = async () => {
     if (!product) return;
-    dismissCoachmark();
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem('seen_bookmark_spotlight', 'true');
-    }
 
     if (!isAuthenticated) {
       showInfo('Sign in Required', 'Log in to save this wholesale listing to your cloud bag.');
@@ -349,7 +309,7 @@ export default function ProductDetailScreen() {
             </TouchableOpacity>
 
             {/* 🔖 BOOKMARK / SAVE BUTTON (Top-Right Circle - Jiji Style with Count) */}
-            <CoachmarkAnchor id="product_bookmark_btn" style={styles.bookmarkBtnPos}>
+            <View style={styles.bookmarkBtnPos}>
               <TouchableOpacity
                 activeOpacity={0.85}
                 style={[
@@ -372,7 +332,7 @@ export default function ProductDetailScreen() {
                   color={isSaved ? '#10B981' : colors.onSurface}
                 />
               </TouchableOpacity>
-            </CoachmarkAnchor>
+            </View>
 
             {/* 🔗 SHARE BUTTON (Top-Right Circle - Share Product) */}
             <TouchableOpacity

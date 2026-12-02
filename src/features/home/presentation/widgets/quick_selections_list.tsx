@@ -13,6 +13,7 @@ import { useAppTheme } from '@/core/theme/theme_context';
 import { Supplier } from '@/features/home/domain/entities/supplier';
 import { ProductApiService } from '@/features/inventory/data/services/product_api_service';
 import { ProductMapper } from '@/features/inventory/data/mappers/product_mapper';
+import { resolveImageSource } from '@/core/utils/image_utils';
 import { QuickSelectionsShimmer } from './shimmer/home_widgets_shimmer';
 
 interface QuickSelectionsListProps {
@@ -92,7 +93,7 @@ export function QuickSelectionsList({
               <View style={[styles.imageWrapper, { backgroundColor: colors.surfaceContainerHighest }]}>
                 {supplier.imageUrl ? (
                   <Image
-                    source={{ uri: supplier.imageUrl }}
+                    source={resolveImageSource(supplier.imageUrl)}
                     style={styles.supplierImage}
                   />
                 ) : (

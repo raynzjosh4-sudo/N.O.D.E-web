@@ -3,12 +3,14 @@ import { API_ENDPOINTS } from '@/core/api/api_endpoints';
 import { Platform } from 'react-native';
 import { Product } from '../../domain/entities/product';
 import { compressImageWeb } from '@/core/utils/image_utils';
+import { withColdStartRetry } from '@/core/utils/retry_utils';
 import {
   CategoryCreatePayloadDto,
   CategoryDto,
   ImageUploadResponseDto,
   PaginatedProductsDto,
   ProductResponseDto,
+  PromotionDto,
   SupplierDto,
 } from '../dto/product_dto';
 import { ProductMapper } from '../mappers/product_mapper';
@@ -79,9 +81,11 @@ export class ProductApiService {
       ascending: params.ascending ?? false,
     };
 
-    const response = await apiClient<PaginatedProductsDto>(API_ENDPOINTS.PRODUCTS.LIST, {
-      params: queryParams,
-    });
+    const response = await withColdStartRetry(() =>
+      apiClient<PaginatedProductsDto>(API_ENDPOINTS.PRODUCTS.LIST, {
+        params: queryParams,
+      })
+    );
 
     const products = (response.data || []).map((item, idx) =>
       ProductMapper.fromListItemDto(item, idx)
@@ -110,9 +114,11 @@ export class ProductApiService {
       offset: params?.offset ?? 0,
     };
 
-    const response = await apiClient<ProductResponseDto[]>(API_ENDPOINTS.PRODUCTS.POPULAR, {
-      params: queryParams,
-    });
+    const response = await withColdStartRetry(() =>
+      apiClient<ProductResponseDto[]>(API_ENDPOINTS.PRODUCTS.POPULAR, {
+        params: queryParams,
+      })
+    );
 
     return (response || []).map((item) => ProductMapper.fromResponseDto(item));
   }
@@ -122,7 +128,9 @@ export class ProductApiService {
    */
   static async getProductById(id: string): Promise<Product> {
     try {
-      const response = await apiClient<ProductResponseDto>(API_ENDPOINTS.PRODUCTS.DETAIL(id));
+      const response = await withColdStartRetry(() =>
+        apiClient<ProductResponseDto>(API_ENDPOINTS.PRODUCTS.DETAIL(id))
+      );
       return ProductMapper.fromResponseDto(response);
     } catch (err) {
       // If single-item lookup endpoint fails, fallback to fetching from list
@@ -139,7 +147,9 @@ export class ProductApiService {
    * Fetch all product categories
    */
   static async getCategories(): Promise<CategoryDto[]> {
-    return apiClient<CategoryDto[]>(API_ENDPOINTS.PRODUCTS.CATEGORIES);
+    return withColdStartRetry(() =>
+      apiClient<CategoryDto[]>(API_ENDPOINTS.PRODUCTS.CATEGORIES)
+    );
   }
 
   /**
@@ -328,7 +338,18 @@ export class ProductApiService {
    * Fetch verified suppliers
    */
   static async getSuppliers(): Promise<SupplierDto[]> {
-    return apiClient<SupplierDto[]>(API_ENDPOINTS.PRODUCTS.SUPPLIERS);
+    return withColdStartRetry(() =>
+      apiClient<SupplierDto[]>(API_ENDPOINTS.PRODUCTS.SUPPLIERS)
+    );
+  }
+
+  /**
+   * Fetch active promotional hero banners
+   */
+  static async getPromotions(): Promise<PromotionDto[]> {
+    return withColdStartRetry(() =>
+      apiClient<PromotionDto[]>(API_ENDPOINTS.PROMOTIONS.LIST)
+    );
   }
 
   /**

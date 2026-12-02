@@ -30,6 +30,7 @@ export interface ProductListItemDto {
   supplier_id?: string;
   supplier_name?: string;
   category_id?: string;
+  warehouse_loc?: string;
   price_tiers?: PriceTierDto[];
 }
 
@@ -112,6 +113,18 @@ export interface CategoryDto {
   level: number;
   image_url?: string | null;
   item_count?: number;
+}
+
+export interface PromotionDto {
+  id: string;
+  title?: string;
+  subtitle?: string;
+  action_text?: string;
+  image_urls?: string[];
+  priority?: number;
+  is_active?: boolean;
+  starts_at?: string;
+  expires_at?: string | null;
 }
 
 export interface CategoryCreatePayloadDto {

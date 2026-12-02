@@ -1,19 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  useWindowDimensions,
-  ActivityIndicator,
-} from 'react-native';
+import { Platform, View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, useWindowDimensions } from 'react-native';
 import { AppColors } from '@/core/theme/app_theme';
+import { useAppTheme } from '@/core/theme/theme_context';
 import { MaterialIcon } from '@/core/widgets/material_icon';
 import { ProductApiService } from '@/features/inventory/data/services/product_api_service';
-import { CategoryDto } from '@/features/inventory/data/dto/product_dto';
-import { resolveImageUrl } from '@/core/utils/image_utils';
+import { resolveImageSource } from '@/core/utils/image_utils';
 import { FeaturedCategoryShimmer } from './shimmer/home_widgets_shimmer';
 
 export interface FeaturedCategoryItem {
@@ -36,6 +27,7 @@ export function FeaturedCategoryCard({
   onExplorePress,
 }: FeaturedCategoryCardProps) {
   const { width } = useWindowDimensions();
+  const { colors } = useAppTheme();
   const isDesktop = width >= 1024;
   const isTablet = width >= 650;
 
@@ -56,8 +48,9 @@ export function FeaturedCategoryCard({
         const mapped: FeaturedCategoryItem[] = rootCats.map((c) => ({
           id: c.id,
           name: c.name,
-          subtitle: 'Wholesale Collection',
-          imageUrl: resolveImageUrl(c.image_url),
+          subtitle: 'Collection',
+          imageUrl: c.image_url || undefined,
+          localImage: resolveImageSource(c.image_url),
         }));
         setApiCategories(mapped);
       })
@@ -104,13 +97,24 @@ export function FeaturedCategoryCard({
           >
             {/* Background Image */}
             <Image
-              source={category.localImage ?? { uri: category.imageUrl }}
+              source={category.localImage ?? resolveImageSource(category.imageUrl)}
               style={StyleSheet.absoluteFill}
               resizeMode="cover"
             />
 
-            {/* Dark Gradient / Shade Overlay */}
-            <View style={styles.overlay} />
+            {/* Bottom Dark Gradient Vignette (Matching Dart App) */}
+            <View
+              style={[
+                styles.overlay,
+                Platform.OS === 'web'
+                  ? ({
+                      backgroundImage:
+                        'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.82) 100%)',
+                      backgroundColor: 'transparent',
+                    } as any)
+                  : null,
+              ]}
+            />
 
             {/* Content & Action */}
             <View style={styles.content}>
@@ -125,14 +129,14 @@ export function FeaturedCategoryCard({
               <TouchableOpacity
                 activeOpacity={0.8}
                 style={styles.exploreButton}
-                onPress={() => onExplorePress?.(category)}
+                onPress={() => (onExplorePress || onCategoryPress)?.(category)}
               >
                 <Text style={styles.exploreText}>Explore</Text>
-                <View style={styles.arrowIcon}>
+                <View style={[styles.arrowIcon, { backgroundColor: colors.primary }]}>
                   <MaterialIcon
                     name="arrow_forward_ios"
                     size={12}
-                    color={AppColors.surfaceWhite}
+                    color={colors.onPrimary}
                   />
                 </View>
               </TouchableOpacity>
@@ -165,8 +169,12 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   overlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 170,
+    backgroundColor: 'rgba(0,0,0,0.52)',
   },
   content: {
     padding: 22,

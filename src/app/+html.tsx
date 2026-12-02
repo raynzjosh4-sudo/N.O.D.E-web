@@ -146,7 +146,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
 
         <ScrollViewStyleReset />
@@ -169,74 +169,33 @@ export default function Root({ children }: PropsWithChildren) {
               font-display: swap;
             }
 
-            /* React Native Web font aliases to Google Fonts */
-            @font-face {
-              font-family: 'Outfit_400Regular';
-              src: local('Outfit'), url('https://fonts.googleapis.com/css2?family=Outfit:wght@400');
-              font-weight: 400;
-            }
-            @font-face {
-              font-family: 'Outfit_500Medium';
-              src: local('Outfit Medium'), local('Outfit');
-              font-weight: 500;
-            }
-            @font-face {
-              font-family: 'Outfit_600SemiBold';
-              src: local('Outfit SemiBold'), local('Outfit');
-              font-weight: 600;
-            }
-            @font-face {
-              font-family: 'Outfit_700Bold';
-              src: local('Outfit Bold'), local('Outfit');
-              font-weight: 700;
-            }
-            @font-face {
-              font-family: 'Outfit_800ExtraBold';
-              src: local('Outfit ExtraBold'), local('Outfit');
-              font-weight: 800;
-            }
-            @font-face {
-              font-family: 'Outfit_900Black';
-              src: local('Outfit Black'), local('Outfit');
-              font-weight: 900;
-            }
-            @font-face {
-              font-family: 'PlusJakartaSans_400Regular';
-              src: local('Plus Jakarta Sans'), local('PlusJakartaSans');
-              font-weight: 400;
-            }
-            @font-face {
-              font-family: 'PlusJakartaSans_500Medium';
-              src: local('Plus Jakarta Sans Medium'), local('PlusJakartaSans');
-              font-weight: 500;
-            }
-            @font-face {
-              font-family: 'PlusJakartaSans_600SemiBold';
-              src: local('Plus Jakarta Sans SemiBold'), local('PlusJakartaSans');
-              font-weight: 600;
-            }
-            @font-face {
-              font-family: 'PlusJakartaSans_700Bold';
-              src: local('Plus Jakarta Sans Bold'), local('PlusJakartaSans');
-              font-weight: 700;
-            }
-
             /* Default Typography matching Dart/Flutter app */
-            html, body, #root, input, textarea, button, select {
+            html, body, #root {
               height: 100%;
               width: 100%;
-              background-color: #0D1117 !important;
-              color: #C9D1D9;
-              font-family: 'Plus Jakarta Sans', 'Outfit', 'Comic Relief', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+              margin: 0;
+              padding: 0;
+              background-color: #FFFFFF;
+              color: #000000;
+              font-family: 'Comic Relief', 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
               overscroll-behavior-y: none;
               -webkit-font-smoothing: antialiased;
               -moz-osx-font-smoothing: grayscale;
-              padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            }
+            @media (prefers-color-scheme: dark) {
+              html, body, #root {
+                background-color: #0E0E12;
+                color: #FFFFFF;
+              }
+            }
+            input, textarea, button, select {
+              font-family: 'Comic Relief', 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+              -webkit-font-smoothing: antialiased;
             }
           `,
         }} />
       </head>
-      <body style={{ backgroundColor: '#0D1117', margin: 0, padding: 0 }}>
+      <body style={{ margin: 0, padding: 0 }}>
         {children}
       </body>
     </html>

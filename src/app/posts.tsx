@@ -6,8 +6,6 @@ import { useAppTheme } from '@/core/theme/theme_context';
 import { MaterialIcon } from '@/core/widgets/material_icon';
 import { SupplierProductsScreen } from '@/features/inventory/presentation/pages/supplier_products_screen';
 import { SupplierProductsShimmer } from '@/features/inventory/presentation/pages/shimmer/supplier_products_shimmer';
-import { CoachmarkAnchor } from '@/core/coachmarks/coachmark_anchor';
-
 export default function PostsRoute() {
   const { user, isAuthenticated, isLoading, isProfileReady } = useAuth();
   const router = useRouter();
@@ -33,14 +31,12 @@ export default function PostsRoute() {
           <Text style={[styles.cardSubtitle, { color: colors.onSurfaceMuted }]}>
             Please sign in to access your wholesale supplier catalog and manage inventory.
           </Text>
-          <CoachmarkAnchor id="login_prompt_btn" style={{ width: '100%', marginBottom: 12 }}>
-            <TouchableOpacity
-              style={[styles.primaryBtn, { backgroundColor: colors.primary, marginBottom: 0 }]}
-              onPress={() => router.push('/login')}
-            >
-              <Text style={styles.primaryBtnText}>Log In to Account</Text>
-            </TouchableOpacity>
-          </CoachmarkAnchor>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { backgroundColor: colors.primary, width: '100%', marginBottom: 12 }]}
+            onPress={() => router.push('/login')}
+          >
+            <Text style={styles.primaryBtnText}>Log In to Account</Text>
+          </TouchableOpacity>
           <TouchableOpacity
             style={styles.textBtn}
             onPress={() => router.replace('/')}

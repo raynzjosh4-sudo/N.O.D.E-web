@@ -73,7 +73,7 @@ export const darkColors: ColorScheme = {
   onSurface: '#FFFFFF',
   onSurfaceMuted: 'rgba(255, 255, 255, 0.6)',
   onSurfaceVariant: '#CAC4D0',
-  onPrimary: '#0E0E12',
+  onPrimary: '#FFFFFF',
   primary: '#12BBF0', // Enterprise Blue in dark mode
   error: '#FF5722',
   cardBorder: '#2D2E33',

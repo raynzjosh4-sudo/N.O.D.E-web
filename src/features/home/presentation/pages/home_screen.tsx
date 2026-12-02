@@ -34,14 +34,13 @@ import { BecomeSupplierSheet } from '@/features/profile/presentation/widgets/bec
 import { BulkOrderFloatingDock } from '@/features/home/presentation/widgets/bulk_order_floating_dock';
 import { useBulkCart } from '@/features/inventory/context/bulk_cart_context';
 import { useScrollAppbar } from '@/core/hooks/use_scroll_appbar';
-import { useCoachmark } from '@/core/coachmarks/coachmark_context';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 960;
-  const { colors, isDark } = useAppTheme();
-  const { products, isLoading, isRefreshing, refreshProducts, hasMore, loadMore } = useProducts();
+  const { colors } = useAppTheme();
+  const { products, isLoading, isRefreshing, error, refreshProducts, hasMore, loadMore } = useProducts();
   const { headerCollapseStyle, onScroll: onFeedScroll } = useScrollAppbar({ headerHeight: 125 });
 
   const handleFeedScroll = (event: any) => {
@@ -69,11 +68,10 @@ export default function HomeScreen() {
   const [activeSideProduct, setActiveSideProduct] = useState<Product | null>(null);
 
   // Persistent Bulk Cart State
-  const { bulkProductIds, bulkCount, isBulkMode, toggleBulkMode } = useBulkCart();
+  const { bulkProductIds, bulkCount, isBulkMode, toggleBulkMode, addToBulkList } = useBulkCart();
 
   // Authentication State
   const { user, isAuthenticated } = useAuth();
-  const { startPostProductFlow } = useCoachmark();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [showBecomeSupplierModal, setShowBecomeSupplierModal] = useState(false);
 
@@ -82,15 +80,7 @@ export default function HomeScreen() {
     (user?.role || '').toLowerCase() === 'admin';
 
   const handleSupplierBannerPress = () => {
-    if (!isAuthenticated) {
-      startPostProductFlow();
-      return;
-    }
-    if (isSupplierOrAdmin) {
-      router.push('/supplier-products');
-    } else {
-      startPostProductFlow();
-    }
+    router.push('/posts');
   };
 
   // Handle Search Submission or Selection
@@ -191,7 +181,13 @@ export default function HomeScreen() {
                   }}
                   onSubmitEditing={handleExecuteSearch}
                   onFilterPress={() => router.push('/explore')}
-                  onCartPress={() => console.log('Cart pressed')}
+                  onCartPress={() => {
+                    if (bulkCount > 0) {
+                      router.push('/product/multi-order');
+                    } else {
+                      toggleBulkMode();
+                    }
+                  }}
                 />
               </View>
             </Animated.View>
@@ -282,7 +278,7 @@ export default function HomeScreen() {
                 {/* 3. Promo Banners */}
                 <PromoBanners
                   isSupplierOrAdmin={isSupplierOrAdmin}
-                  onPromoPress={(id) => console.log('Promo tapped:', id)}
+                  onPromoPress={() => router.push('/explore')}
                   onPostProductPress={handleSupplierBannerPress}
                 />
 
@@ -299,14 +295,24 @@ export default function HomeScreen() {
 
                 {/* 5. Featured Category Cards Carousel */}
                 <FeaturedCategoryCard
-                  onCategoryPress={() => router.push('/explore')}
-                  onExplorePress={() => router.push('/explore')}
+                  onCategoryPress={(cat) =>
+                    router.push({
+                      pathname: '/product/[id]',
+                      params: { id: 'category', category: cat.id },
+                    })
+                  }
+                  onExplorePress={(cat) =>
+                    router.push({
+                      pathname: '/product/[id]',
+                      params: { id: 'category', category: cat.id },
+                    })
+                  }
                 />
 
                 {/* 6. Popular Mini-Cards */}
                 <PopularSection
                   onProductPress={handleProductTap}
-                  onCartPress={(p) => console.log('Add popular to cart:', p.name)}
+                  onCartPress={(p) => addToBulkList(p.id)}
                 />
 
                 {/* 7. Product Masonry Waterfall Grid with Make Bulk Order Toggle */}
@@ -320,19 +326,19 @@ export default function HomeScreen() {
                     style={[
                       styles.bulkModeToggle,
                       isBulkMode
-                        ? { backgroundColor: '#00BFFF', borderColor: '#00BFFF' }
-                        : { backgroundColor: isDark ? '#21262D' : '#F6F8FA', borderColor: isDark ? '#30363D' : '#D0D7DE' },
+                        ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                        : { backgroundColor: colors.cardColor, borderColor: colors.borderLight },
                     ]}
                   >
                     <MaterialIcon
                       name={isBulkMode ? 'check_circle' : 'playlist_add'}
                       size={15}
-                      color={isBulkMode ? '#FFFFFF' : (isDark ? '#E6EDF3' : '#1F2328')}
+                      color={isBulkMode ? colors.onPrimary : colors.onSurface}
                     />
                     <Text
                       style={[
                         styles.bulkModeToggleText,
-                        { color: isBulkMode ? '#FFFFFF' : (isDark ? '#E6EDF3' : '#1F2328') },
+                        { color: isBulkMode ? colors.onPrimary : colors.onSurface },
                       ]}
                     >
                       {isBulkMode
@@ -344,10 +350,38 @@ export default function HomeScreen() {
                   </TouchableOpacity>
                 </View>
 
-                <ProductGridSection
-                  products={products}
-                  onProductPress={handleProductTap}
-                />
+                {products.length > 0 ? (
+                  <ProductGridSection
+                    products={products}
+                    onProductPress={handleProductTap}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.emptyFeedCard,
+                      { backgroundColor: colors.cardColor, borderColor: colors.borderLight },
+                    ]}
+                  >
+                    <MaterialIcon
+                      name={error ? 'cloud_off' : 'inventory_2'}
+                      size={40}
+                      color={error ? colors.error : colors.onSurfaceMuted}
+                    />
+                    <Text style={[styles.noResultsTitle, { color: colors.onSurface }]}>
+                      {error ? 'Server Is Waking Up' : 'No Wholesale Products Found'}
+                    </Text>
+                    <Text style={[styles.noResultsSubtitle, { color: colors.onSurfaceMuted }]}>
+                      {error || 'Unable to reach the wholesale catalog right now. Please try again.'}
+                    </Text>
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      style={[styles.resetSearchButton, { backgroundColor: colors.primary }]}
+                      onPress={refreshProducts}
+                    >
+                      <Text style={[styles.resetSearchText, { color: colors.onPrimary }]}>Retry</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </ScrollView>
             )}
           </View>
@@ -573,6 +607,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 12,
+  },
+  emptyFeedCard: {
+    marginHorizontal: 16,
+    marginVertical: 16,
+    paddingVertical: 40,
+    paddingHorizontal: 24,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bulkConfigureBtnText: {
     fontSize: 12.5,

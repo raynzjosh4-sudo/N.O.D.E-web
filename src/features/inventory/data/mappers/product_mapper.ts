@@ -73,7 +73,7 @@ export class ProductMapper {
       supplierId: dto.supplier_id,
       supplierName: dto.supplier_name || 'Verified Supplier',
       categoryId: dto.category_id,
-      warehouseLoc: 'Kampala, Uganda',
+      warehouseLoc: dto.warehouse_loc || 'Kampala, Uganda',
       priceTiers,
       status: 'active',
       stockQuantity: 100,

@@ -24,7 +24,6 @@ import { ProductApiService } from '../../data/services/product_api_service';
 import { CategoryDto } from '../../data/dto/product_dto';
 import { useAuth } from '@/features/auth/context/auth_context';
 import { CategoryBranchPicker, CategorySelectionResult } from './category_branch_picker';
-import { CoachmarkFieldSpotlight } from '@/core/coachmarks/coachmark_field_spotlight';
 
 /** A self-contained toast that renders INSIDE the Modal so it always appears on top. */
 function SheetToast({
@@ -954,8 +953,7 @@ export function EditProductSheet({
             {activeSection === 'identity' && (
               <View>
                 {/* Image Preview & URL */}
-                <CoachmarkFieldSpotlight fieldId="images">
-                  <View style={styles.imagePreviewRow}>
+                <View style={styles.imagePreviewRow}>
                     <TouchableOpacity
                       onPress={handlePickPrimaryImage}
                       activeOpacity={0.7}
@@ -1026,12 +1024,10 @@ export function EditProductSheet({
                       </Text>
                     </View>
                   </View>
-                </CoachmarkFieldSpotlight>
 
                 {/* Product Name & Brand */}
-                <CoachmarkFieldSpotlight fieldId="name_brand">
-                  {/* Product Name */}
-                  <View style={styles.formGroup}>
+                {/* Product Name */}
+                <View style={styles.formGroup}>
                     <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Product Name *</Text>
                     <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
                       <MaterialIcon name="label" size={18} color={colors.onSurfaceMuted} />
@@ -1072,7 +1068,6 @@ export function EditProductSheet({
                       </View>
                     </View>
                   </View>
-                </CoachmarkFieldSpotlight>
 
                 {/* SEO Slug & Category */}
                 <View style={styles.twoColRow}>
@@ -1089,54 +1084,52 @@ export function EditProductSheet({
                     </View>
                   </View>
                   <View style={styles.halfCol}>
-                    <CoachmarkFieldSpotlight fieldId="category">
-                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <Text style={[styles.fieldLabel, { color: colors.onSurface, marginBottom: 0 }]}>Category & Branch *</Text>
-                        <TouchableOpacity onPress={() => setIsCategoryPickerOpen(true)}>
-                          <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '700' }}>Browse Tree</Text>
-                        </TouchableOpacity>
-                      </View>
-                      <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={() => setIsCategoryPickerOpen(true)}
-                        style={[
-                          styles.inputWrapper,
-                          {
-                            backgroundColor: isDark ? colors.cardColor : '#F6F8FA',
-                            borderColor: categoryId ? colors.primary : (isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)'),
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            paddingHorizontal: 12,
-                            gap: 8,
-                            height: 44,
-                          },
-                        ]}
-                      >
-                        <MaterialIcon
-                          name={categoryId ? 'folder_open' : 'add_circle_outline'}
-                          size={18}
-                          color={categoryId ? colors.primary : colors.onSurfaceMuted}
-                        />
-                        <View style={{ flex: 1 }}>
-                          <Text
-                            numberOfLines={1}
-                            style={{
-                              fontSize: 13,
-                              fontWeight: categoryId ? '600' : '400',
-                              color: categoryId ? colors.onSurface : (isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.35)'),
-                            }}
-                          >
-                            {categoryPath || categoryName || 'Choose or Create Category...'}
-                          </Text>
-                        </View>
-                        <MaterialIcon name="chevron_right" size={18} color={colors.onSurfaceMuted} />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <Text style={[styles.fieldLabel, { color: colors.onSurface, marginBottom: 0 }]}>Category & Branch *</Text>
+                      <TouchableOpacity onPress={() => setIsCategoryPickerOpen(true)}>
+                        <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '700' }}>Browse Tree</Text>
                       </TouchableOpacity>
-                      {categoryPath ? (
-                        <Text style={{ fontSize: 10, color: colors.primary, marginTop: 4, fontWeight: '600' }}>
-                          Branch: {categoryPath}
+                    </View>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => setIsCategoryPickerOpen(true)}
+                      style={[
+                        styles.inputWrapper,
+                        {
+                          backgroundColor: isDark ? colors.cardColor : '#F6F8FA',
+                          borderColor: categoryId ? colors.primary : (isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)'),
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          paddingHorizontal: 12,
+                          gap: 8,
+                          height: 44,
+                        },
+                      ]}
+                    >
+                      <MaterialIcon
+                        name={categoryId ? 'folder_open' : 'add_circle_outline'}
+                        size={18}
+                        color={categoryId ? colors.primary : colors.onSurfaceMuted}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          numberOfLines={1}
+                          style={{
+                            fontSize: 13,
+                            fontWeight: categoryId ? '600' : '400',
+                            color: categoryId ? colors.onSurface : (isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.35)'),
+                          }}
+                        >
+                          {categoryPath || categoryName || 'Choose or Create Category...'}
                         </Text>
-                      ) : null}
-                    </CoachmarkFieldSpotlight>
+                      </View>
+                      <MaterialIcon name="chevron_right" size={18} color={colors.onSurfaceMuted} />
+                    </TouchableOpacity>
+                    {categoryPath ? (
+                      <Text style={{ fontSize: 10, color: colors.primary, marginTop: 4, fontWeight: '600' }}>
+                        Branch: {categoryPath}
+                      </Text>
+                    ) : null}
                   </View>
                 </View>
 
@@ -1515,84 +1508,82 @@ export function EditProductSheet({
                ═══════════════════════════════════════════════════ */}
             {activeSection === 'pricing' && (
               <View>
-                <CoachmarkFieldSpotlight fieldId="pricing_moq" titleOverride="Wholesale Bulk Pricing & Tiers">
-                  {/* Retail Price SRP */}
-                  <View style={styles.formGroup}>
-                    <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Retail Price (UGX) *</Text>
-                    <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
-                      <MaterialIcon name="account_balance_wallet" size={18} color={colors.onSurfaceMuted} />
+                {/* Retail Price SRP */}
+                <View style={styles.formGroup}>
+                  <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Retail Price (UGX) *</Text>
+                  <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
+                    <MaterialIcon name="account_balance_wallet" size={18} color={colors.onSurfaceMuted} />
+                    <TextInput
+                      value={srp}
+                      onChangeText={setSrp}
+                      placeholder="0.00"
+                      keyboardType="numeric"
+                      placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
+                      style={[styles.inputField, { color: colors.onSurface }]}
+                    />
+                  </View>
+                </View>
+
+                {/* Wholesale Price Tiers */}
+                <View style={styles.formGroup}>
+                  <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Wholesale Price Tiers ({priceTiers.length})</Text>
+                  <Text style={[styles.fieldHelper, { color: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.45)' }]}>
+                    Buyers purchasing above the tier quantity get the discounted rate.
+                  </Text>
+
+                  {priceTiers.map((tier, idx) => (
+                    <View
+                      key={idx}
+                      style={[
+                        styles.tierRow,
+                        {
+                          backgroundColor: isDark ? colors.cardColor : '#F8F9FA',
+                          borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.06)',
+                        },
+                      ]}
+                    >
+                      <View style={styles.tierInfo}>
+                        <View style={[styles.tierBadge, { backgroundColor: colors.primary + '20' }]}>
+                          <Text style={[styles.tierQty, { color: colors.primary }]}>{tier.minQuantity}+ units</Text>
+                        </View>
+                        <Text style={[styles.tierPrice, { color: colors.onSurface }]}>
+                          UGX {tier.price.toLocaleString()} / unit
+                        </Text>
+                      </View>
+                      <TouchableOpacity onPress={() => handleRemoveTier(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                        <MaterialIcon name="delete_outline" size={18} color="#FF4D4F" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+
+                  {/* Add New Tier */}
+                  <View style={styles.addTierRow}>
+                    <View style={[styles.addTierInputBox, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
                       <TextInput
-                        value={srp}
-                        onChangeText={setSrp}
-                        placeholder="0.00"
+                        value={newTierQty}
+                        onChangeText={setNewTierQty}
+                        placeholder="Min Qty (e.g. 10)"
                         keyboardType="numeric"
                         placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
                         style={[styles.inputField, { color: colors.onSurface }]}
                       />
                     </View>
-                  </View>
-
-                  {/* Wholesale Price Tiers */}
-                  <View style={styles.formGroup}>
-                    <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Wholesale Price Tiers ({priceTiers.length})</Text>
-                    <Text style={[styles.fieldHelper, { color: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.45)' }]}>
-                      Buyers purchasing above the tier quantity get the discounted rate.
-                    </Text>
-
-                    {priceTiers.map((tier, idx) => (
-                      <View
-                        key={idx}
-                        style={[
-                          styles.tierRow,
-                          {
-                            backgroundColor: isDark ? colors.cardColor : '#F8F9FA',
-                            borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.06)',
-                          },
-                        ]}
-                      >
-                        <View style={styles.tierInfo}>
-                          <View style={[styles.tierBadge, { backgroundColor: colors.primary + '20' }]}>
-                            <Text style={[styles.tierQty, { color: colors.primary }]}>{tier.minQuantity}+ units</Text>
-                          </View>
-                          <Text style={[styles.tierPrice, { color: colors.onSurface }]}>
-                            UGX {tier.price.toLocaleString()} / unit
-                          </Text>
-                        </View>
-                        <TouchableOpacity onPress={() => handleRemoveTier(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                          <MaterialIcon name="delete_outline" size={18} color="#FF4D4F" />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-
-                    {/* Add New Tier */}
-                    <View style={styles.addTierRow}>
-                      <View style={[styles.addTierInputBox, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
-                        <TextInput
-                          value={newTierQty}
-                          onChangeText={setNewTierQty}
-                          placeholder="Min Qty (e.g. 10)"
-                          keyboardType="numeric"
-                          placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
-                          style={[styles.inputField, { color: colors.onSurface }]}
-                        />
-                      </View>
-                      <View style={[styles.addTierInputBox, { flex: 1.5, backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
-                        <TextInput
-                          value={newTierPrice}
-                          onChangeText={setNewTierPrice}
-                          placeholder="Discounted UGX / Unit"
-                          keyboardType="numeric"
-                          placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
-                          style={[styles.inputField, { color: colors.onSurface }]}
-                        />
-                      </View>
-                      <TouchableOpacity onPress={handleAddTier} style={[styles.addTierBtn, { backgroundColor: colors.primary }]}>
-                        <MaterialIcon name="add" size={18} color="#FFFFFF" />
-                        <Text style={styles.addTierBtnText}>Add Tier</Text>
-                      </TouchableOpacity>
+                    <View style={[styles.addTierInputBox, { flex: 1.5, backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
+                      <TextInput
+                        value={newTierPrice}
+                        onChangeText={setNewTierPrice}
+                        placeholder="Discounted UGX / Unit"
+                        keyboardType="numeric"
+                        placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
+                        style={[styles.inputField, { color: colors.onSurface }]}
+                      />
                     </View>
+                    <TouchableOpacity onPress={handleAddTier} style={[styles.addTierBtn, { backgroundColor: colors.primary }]}>
+                      <MaterialIcon name="add" size={18} color="#FFFFFF" />
+                      <Text style={styles.addTierBtnText}>Add Tier</Text>
+                    </TouchableOpacity>
                   </View>
-                </CoachmarkFieldSpotlight>
+                </View>
 
                 {/* Product Media Gallery Photos */}
                 <View style={styles.formGroup}>
@@ -1753,19 +1744,17 @@ export function EditProductSheet({
                     </View>
                   </View>
                   <View style={styles.halfCol}>
-                    <CoachmarkFieldSpotlight fieldId="stock_location" titleOverride="Available Stock & Warehouse">
-                      <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Current Warehouse Stock</Text>
-                      <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
-                        <TextInput
-                          value={stockQuantity}
-                          onChangeText={setStockQuantity}
-                          placeholder="0"
-                          keyboardType="numeric"
-                          placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
-                          style={[styles.inputField, { color: colors.onSurface }]}
-                        />
-                      </View>
-                    </CoachmarkFieldSpotlight>
+                    <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Current Warehouse Stock</Text>
+                    <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
+                      <TextInput
+                        value={stockQuantity}
+                        onChangeText={setStockQuantity}
+                        placeholder="0"
+                        keyboardType="numeric"
+                        placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
+                        style={[styles.inputField, { color: colors.onSurface }]}
+                      />
+                    </View>
                   </View>
                 </View>
 
@@ -1785,19 +1774,17 @@ export function EditProductSheet({
                     </View>
                   </View>
                   <View style={styles.halfCol}>
-                    <CoachmarkFieldSpotlight fieldId="stock_location" titleOverride="Warehouse Hub in Kampala">
-                      <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Warehouse Location</Text>
-                      <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
-                        <MaterialIcon name="place" size={18} color={colors.primary} />
-                        <TextInput
-                          value={warehouseLoc}
-                          onChangeText={setWarehouseLoc}
-                          placeholder="e.g. Kampala Hub A"
-                          placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
-                          style={[styles.inputField, { color: colors.onSurface }]}
-                        />
-                      </View>
-                    </CoachmarkFieldSpotlight>
+                    <Text style={[styles.fieldLabel, { color: colors.onSurface }]}>Warehouse Location</Text>
+                    <View style={[styles.inputWrapper, { backgroundColor: isDark ? colors.cardColor : '#F6F8FA', borderColor: isDark ? colors.borderLight : 'rgba(0, 0, 0, 0.08)' }]}>
+                      <MaterialIcon name="place" size={18} color={colors.primary} />
+                      <TextInput
+                        value={warehouseLoc}
+                        onChangeText={setWarehouseLoc}
+                        placeholder="e.g. Kampala Hub A"
+                        placeholderTextColor={isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)'}
+                        style={[styles.inputField, { color: colors.onSurface }]}
+                      />
+                    </View>
                   </View>
                 </View>
 
@@ -1977,28 +1964,26 @@ export function EditProductSheet({
             ) : null}
 
             {/* Action Buttons */}
-            <CoachmarkFieldSpotlight fieldId="publish" titleOverride="Publish to Live Wholesale Catalog">
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={handleSave}
-                disabled={isSaving}
-                style={[
-                  styles.saveButton,
-                  { backgroundColor: colors.primary, opacity: isSaving ? 0.75 : 1 },
-                ]}
-              >
-                {isSaving ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <>
-                    <MaterialIcon name="check" size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>
-                      {isEditing ? 'Save All Changes' : 'Publish Product to Catalog'}
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </CoachmarkFieldSpotlight>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleSave}
+              disabled={isSaving}
+              style={[
+                styles.saveButton,
+                { backgroundColor: colors.primary, opacity: isSaving ? 0.75 : 1 },
+              ]}
+            >
+              {isSaving ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <>
+                  <MaterialIcon name="check" size={20} color="#FFFFFF" />
+                  <Text style={styles.saveButtonText}>
+                    {isEditing ? 'Save All Changes' : 'Publish Product to Catalog'}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
 
             {isEditing && (
               <TouchableOpacity activeOpacity={0.7} onPress={handleDelete} style={styles.deleteButton}>

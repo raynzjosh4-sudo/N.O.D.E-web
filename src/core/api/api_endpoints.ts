@@ -64,4 +64,8 @@ export const API_ENDPOINTS = {
   ADMIN: {
     CREATE_CATEGORY: '/admin/categories',
   },
+  // Promotions
+  PROMOTIONS: {
+    LIST: '/promotions',
+  },
 } as const;
